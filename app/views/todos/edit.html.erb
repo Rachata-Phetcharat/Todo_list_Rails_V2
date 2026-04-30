@@ -1,0 +1,42 @@
+<%# app/views/todos/edit.html.erb %>
+<div class="min-h-screen bg-zinc-950 text-white font-mono">
+
+  <%# Header %>
+  <div class="border-b border-zinc-800 px-8 py-6">
+    <div class="max-w-3xl mx-auto flex items-center gap-4">
+      <%= link_to todos_path, class: "text-zinc-500 hover:text-white text-sm transition-colors" do %>
+        ← back
+      <% end %>
+      <span class="text-zinc-700">/</span>
+      <h1 class="text-lg font-bold tracking-tight">edit task</h1>
+    </div>
+  </div>
+
+  <div class="max-w-3xl mx-auto px-8 py-8">
+
+    <%# Task Preview %>
+
+    <%# 
+    <div class="mb-6 bg-zinc-900 border border-zinc-800 rounded p-4 max-w-lg">
+      <p class="text-xs text-zinc-500 uppercase tracking-widest mb-1">editing</p>
+      <p class="text-sm text-zinc-300 truncate"><%= @todo.title </p>
+    </div>
+    %>
+
+    <div class="max-w-lg">
+      <%= render "form", todo: @todo %>
+    </div>
+
+    <%# Danger Zone %>
+    <div class="mt-10 max-w-lg pt-6 border-t border-zinc-800">
+      <p class="text-xs text-zinc-600 uppercase tracking-widest mb-3">danger zone</p>
+      <%= button_to todo_path(@todo), method: :delete,
+            data: { confirm: "Delete \"#{@todo.title}\"? This cannot be undone." },
+            class: "text-sm text-red-400 border border-red-800/50 px-4 py-2 rounded
+                    hover:bg-red-950/50 hover:border-red-600 transition-colors" do %>
+        delete this task
+      <% end %>
+    </div>
+
+  </div>
+</div>

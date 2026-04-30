@@ -1,0 +1,169 @@
+<%# app/views/todos/index.html.erb %>
+<div class="min-h-screen bg-zinc-950 text-white font-mono">
+
+  <%# Header %>
+  
+  <div class="border-b border-zinc-800 px-8 py-6">
+    <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-white">todo_list</h1>
+        <p class="text-xs text-zinc-500 mt-0.5"><%= @todos.count %> tasks total</p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <% if current_user %>
+          <span class="text-sm text-zinc-400">สวัสดี, <%= current_user[:name] %></span>
+          <%= link_to new_todo_path,
+            class: "inline-flex items-center gap-2 bg-lime-400 text-zinc-950 text-sm font-bold px-4 py-2 rounded hover:bg-lime-300 transition-colors" do %>
+            <span class="text-lg leading-none">+</span> new task
+          <% end %>
+          <%= button_to logout_path, method: :delete, data: { turbo: false },
+                class: "inline-flex items-center gap-2 bg-zinc-800 text-zinc-300 text-sm px-3 py-2 rounded border border-zinc-700 hover:bg-zinc-700 transition-colors" do %>
+             logout
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <%# Flash Messages %>
+  <% if notice %>
+    <div class="max-w-3xl mx-auto px-8 pt-4">
+      <div class="bg-lime-400/10 border border-lime-400/30 text-lime-400 text-sm px-4 py-3 rounded">
+        <%= notice %>
+      </div>
+    </div>
+  <% end %>
+
+  <%# Stats Bar %>
+  <div class="max-w-3xl mx-auto px-8 py-6">
+    <div class="grid grid-cols-3 gap-3 mb-8">
+      <div class="bg-zinc-900 border border-zinc-800 rounded p-4">
+        <p class="text-xs text-zinc-500 uppercase tracking-widest mb-1">pending</p>
+        <p class="text-2xl font-bold text-white"><%= @todos.pending.count %></p>
+      </div>
+      <div class="bg-zinc-900 border border-zinc-800 rounded p-4">
+        <p class="text-xs text-zinc-500 uppercase tracking-widest mb-1">completed</p>
+        <p class="text-2xl font-bold text-lime-400"><%= @todos.completed.count %></p>
+      </div>
+      <div class="bg-zinc-900 border border-zinc-800 rounded p-4">
+        <p class="text-xs text-zinc-500 uppercase tracking-widest mb-1">overdue</p>
+        <p class="text-2xl font-bold text-red-400"><%= @todos.overdue.count %></p>
+      </div>
+    </div>
+
+    <%# Todo List %>
+    <% if @todos.any? %>
+      <div class="space-y-2">
+        <% @todos.each do |todo| %>
+          <div class="group bg-zinc-900 border <%= todo.completed? ? 'border-zinc-800 opacity-60' : todo.due_date && todo.due_date < Date.today ? 'border-red-800' : 'border-zinc-800' %> rounded flex items-center gap-4 px-4 py-3 hover:border-zinc-600 transition-all">
+
+            <%# Checkbox %>
+            <%= button_to toggle_todo_path(todo), method: :patch,
+                class: "#{todo.completed? ? 'bg-green-500 border-green-500' : 'border-gray-300'} w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity" do %>
+              <% if todo.completed? %>
+                <svg width="8" height="8" viewBox="0 0 10 10" fill="none">
+                  <polyline points="1,5 4,8 9,2" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              <% end %>
+            <% end %>
+
+            <%# Content %>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm <%= todo.completed? ? 'line-through text-zinc-500' : 'text-white' %> truncate">
+                <%= todo.title %>
+              </p>
+              <% if todo.due_date %>
+                <p class="text-xs mt-0.5 <%= todo.due_date < Date.today && !todo.completed? ? 'text-red-400' : 'text-zinc-500' %>">
+                  due <%= todo.due_date.strftime("%d %b %Y") %>
+                  <%= " — overdue" if todo.due_date < Date.today && !todo.completed? %>
+                </p>
+              <% end %>
+            </div>
+
+            <%# Status Badge %>
+            <% if todo.completed? %>
+              <span class="text-xs text-lime-400 border border-lime-400/30 px-2 py-0.5 rounded">done</span>
+            <% elsif todo.due_date && todo.due_date < Date.today %>
+              <span class="text-xs text-red-400 border border-red-400/30 px-2 py-0.5 rounded">overdue</span>
+            <% end %>
+
+            <%# Actions %>
+            <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <%= link_to edit_todo_path(todo),
+                    class: "text-xs text-zinc-400 hover:text-white px-2 py-1 rounded hover:bg-zinc-800 transition-colors" do %>
+                edit
+              <% end %>
+              <%= button_to todo_path(todo), method: :delete,
+                    data: { delete_btn: true, title: todo.title, turbo: false },
+                    class: "text-xs text-zinc-400 hover:text-red-400 px-2 py-1 rounded hover:bg-zinc-800 transition-colors" do %>
+                del
+              <% end %>
+            </div>
+
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="text-center py-20 border border-dashed border-zinc-800 rounded">
+        <p class="text-zinc-600 text-sm">no tasks yet.</p>
+        <p class="text-zinc-700 text-xs mt-1">create one to get started →</p>
+      </div>
+    <% end %>
+
+  </div>
+
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+      <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="modal-backdrop"></div>
+        <div class="relative bg-zinc-900 border border-zinc-700 rounded-lg p-6 w-full max-w-sm mx-4 shadow-2xl">
+          <p class="text-xs text-zinc-500 uppercase tracking-widest mb-1">confirm</p>
+          <p class="text-sm text-white mb-1">delete this task?</p>
+          <p id="modal-task-title" class="text-xs text-zinc-400 mb-6 truncate"></p>
+          <div class="flex gap-3">
+            <button id="modal-cancel"
+              class="flex-1 text-sm text-zinc-300 border border-zinc-700 px-4 py-2 rounded hover:bg-zinc-800 transition-colors">
+              cancel
+            </button>
+            <button id="modal-confirm"
+              class="flex-1 text-sm text-red-400 border border-red-800/50 px-4 py-2 rounded hover:bg-red-950/50 hover:border-red-600 transition-colors">
+              delete
+            </button>
+          </div>
+        </div>
+  </div>
+</div>
+
+
+<script>
+  const modal     = document.getElementById('confirm-modal')
+  const titleEl   = document.getElementById('modal-task-title')
+  const btnCancel = document.getElementById('modal-cancel')
+  const btnConfirm= document.getElementById('modal-confirm')
+  const backdrop  = document.getElementById('modal-backdrop')
+
+  let pendingForm = null
+
+  // ✅ ผูกกับ document แทน — รองรับปุ่มที่เพิ่มเข้ามาทีหลัง
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-delete-btn]')
+    if (!btn) return
+
+    e.preventDefault()
+    pendingForm = btn.closest('form')
+    titleEl.textContent = btn.dataset.title
+    modal.classList.remove('hidden')
+  })
+
+  btnConfirm.addEventListener('click', () => {
+    if (pendingForm) pendingForm.requestSubmit()
+    closeModal()
+  })
+
+  btnCancel.addEventListener('click', closeModal)
+  backdrop.addEventListener('click', closeModal)
+
+  function closeModal() {
+    modal.classList.add('hidden')
+    pendingForm = null
+  }
+</script>

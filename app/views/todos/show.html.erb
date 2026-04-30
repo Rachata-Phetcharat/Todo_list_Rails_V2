@@ -1,0 +1,79 @@
+<%# app/views/todos/show.html.erb %>
+<div class="min-h-screen bg-zinc-950 text-white font-mono">
+
+  <%# Header %>
+  <div class="border-b border-zinc-800 px-8 py-6">
+    <div class="max-w-3xl mx-auto flex items-center gap-4">
+      <%= link_to todos_path, class: "text-zinc-500 hover:text-white text-sm transition-colors" do %>
+        ← back
+      <% end %>
+      <span class="text-zinc-700">/</span>
+      <h1 class="text-lg font-bold tracking-tight">task detail</h1>
+    </div>
+  </div>
+
+  <div class="max-w-3xl mx-auto px-8 py-8">
+    <div class="max-w-lg bg-zinc-900 border border-zinc-800 rounded overflow-hidden">
+
+      <%# Status Bar %>
+      <div class="<%= @todo.completed? ? 'bg-lime-400/10 border-b border-lime-400/20' : @todo.due_date && @todo.due_date < Date.today ? 'bg-red-950/50 border-b border-red-800/30' : 'bg-zinc-800/50 border-b border-zinc-700/50' %> px-5 py-3 flex items-center justify-between">
+        <% if @todo.completed? %>
+          <span class="text-xs text-lime-400 uppercase tracking-widest">✓ completed</span>
+        <% elsif @todo.due_date && @todo.due_date < Date.today %>
+          <span class="text-xs text-red-400 uppercase tracking-widest">⚠ overdue</span>
+        <% else %>
+          <span class="text-xs text-zinc-500 uppercase tracking-widest">in progress</span>
+        <% end %>
+        <span class="text-xs text-zinc-600">#<%= @todo.id %></span>
+      </div>
+
+      <%# Content %>
+      <div class="p-6 space-y-5">
+
+        <div>
+          <p class="text-xs text-zinc-500 uppercase tracking-widest mb-1">title</p>
+          <p class="text-white <%= @todo.completed? ? 'line-through text-zinc-500' : '' %>">
+            <%= @todo.title %>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <p class="text-xs text-zinc-500 uppercase tracking-widest mb-1">due date</p>
+            <p class="text-sm <%= @todo.due_date && @todo.due_date < Date.today && !@todo.completed? ? 'text-red-400' : 'text-zinc-300' %>">
+              <%= @todo.due_date ? @todo.due_date.strftime("%d %b %Y") : "—" %>
+            </p>
+          </div>
+          <div>
+            <p class="text-xs text-zinc-500 uppercase tracking-widest mb-1">status</p>
+            <p class="text-sm <%= @todo.completed? ? 'text-lime-400' : 'text-zinc-300' %>">
+              <%= @todo.completed? ? "done" : "pending" %>
+            </p>
+          </div>
+          <div>
+            <p class="text-xs text-zinc-500 uppercase tracking-widest mb-1">created</p>
+            <p class="text-sm text-zinc-400"><%= @todo.created_at.strftime("%d %b %Y") %></p>
+          </div>
+          <div>
+            <p class="text-xs text-zinc-500 uppercase tracking-widest mb-1">updated</p>
+            <p class="text-sm text-zinc-400"><%= @todo.updated_at.strftime("%d %b %Y") %></p>
+          </div>
+        </div>
+
+      </div>
+
+      <%# Actions %>
+      <div class="border-t border-zinc-800 px-6 py-4 flex items-center gap-3">
+        <%= link_to edit_todo_path(@todo),
+              class: "flex-1 text-center bg-lime-400 text-zinc-950 font-bold text-sm py-2.5 rounded hover:bg-lime-300 transition-colors" do %>
+          edit task
+        <% end %>
+        <%= button_to toggle_todo_path(@todo), method: :patch,
+              class: "flex-1 text-center border border-zinc-700 text-zinc-300 text-sm py-2.5 rounded hover:border-zinc-500 hover:text-white transition-colors" do %>
+          mark as <%= @todo.completed? ? "pending" : "done" %>
+        <% end %>
+      </div>
+
+    </div>
+  </div>
+</div>

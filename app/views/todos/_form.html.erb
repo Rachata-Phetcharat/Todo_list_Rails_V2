@@ -1,0 +1,54 @@
+<%# app/views/todos/_form.html.erb %>
+<%= form_with model: todo, class: "space-y-5" do |f| %>
+
+  <%# Validation Errors %>
+  <% if todo.errors.any? %>
+    <div class="bg-red-950/50 border border-red-800/50 rounded p-4">
+      <p class="text-red-400 text-xs uppercase tracking-widest mb-2">errors</p>
+      <ul class="space-y-1">
+        <% todo.errors.full_messages.each do |msg| %>
+          <li class="text-sm text-red-300 flex items-start gap-2">
+            <span class="text-red-500 mt-0.5">—</span><%= msg %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%# Title Field %>
+  <div>
+    <%= f.label :title, "task title", class: "block text-xs text-zinc-500 uppercase tracking-widest mb-2" %>
+    <%= f.text_field :title,
+          placeholder: "what needs to be done?",
+          class: "w-full bg-zinc-900 border border-zinc-700 text-white text-sm rounded px-4 py-3 placeholder-zinc-600
+                  focus:outline-none focus:border-lime-400 focus:ring-1 focus:ring-lime-400 transition-colors" %>
+  </div>
+
+  <%# Due Date Field %>
+  <div>
+    <%= f.label :due_date, "due date", class: "block text-xs text-zinc-500 uppercase tracking-widest mb-2" %>
+    <%= f.date_field :due_date,
+          class: "w-full bg-zinc-900 border border-zinc-700 text-white text-sm rounded px-4 py-3
+                  focus:outline-none focus:border-lime-400 focus:ring-1 focus:ring-lime-400 transition-colors
+                  [color-scheme:dark]" %>
+  </div>
+
+  <%# Completed Toggle %>
+  <% if todo.persisted? %>
+    
+  <% end %>
+
+  <div class="flex items-center gap-3">
+      <%= f.check_box :completed,
+            class: "w-4 h-4 accent-lime-400 cursor-pointer" %>
+      <%= f.label :completed, "mark as completed",
+            class: "text-sm text-zinc-400 cursor-pointer" %>
+    </div>
+
+  <%# Submit %>
+  <div class="pt-2">
+    <%= f.submit class: "w-full bg-lime-400 text-zinc-950 font-bold text-sm py-3 rounded
+                         hover:bg-lime-300 active:scale-[0.99] transition-all cursor-pointer" %>
+  </div>
+
+<% end %>
